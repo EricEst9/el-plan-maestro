@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Duelo de Mazmorras - El Plan Maestro</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background glow elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="main-header">
+            <div class="logo">
+                <span class="logo-icon">🔮</span>
+                <h1>DUELO DE MAZMORRAS</h1>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-secondary btn-rules-toggle" onclick="toggleRulesModal()">📖 Reglas</button>
+                <div class="header-status" id="header-status">
+                    Fase de Preparación
+                </div>
+            </div>
+        </header>
+
+        <!-- SCREEN: MAIN MENU (setup heroes for A and B) -->
+        <section id="screen-menu" class="screen active">
+            <div class="card-panel glass text-center">
+                <h2>El Gremio de Creadores y Héroes</h2>
+                <p class="subtitle">Diseña la mazmorra para tu rival y supera la suya en menos turnos tácticos</p>
+                
+                <div class="duel-setup-grid">
+                    <!-- Player A Selection -->
+                    <div class="player-setup-box player-a-theme">
+                        <div class="player-title-badge color-a">🛡️ Jugador A (Gremio Azul)</div>
+                        <p class="section-desc">Selecciona 2 héroes para tu incursión:</p>
+                        <div class="hero-selector-grid-competitive" id="hero-grid-player-a">
+                            <!-- Loaded from JS -->
+                        </div>
+                    </div>
+
+                    <!-- Player B Selection -->
+                    <div class="player-setup-box player-b-theme">
+                        <div class="player-title-badge color-b">⚡ Jugador B (Gremio Oro)</div>
+                        <p class="section-desc">Selecciona 2 héroes para tu incursión:</p>
+                        <div class="hero-selector-grid-competitive" id="hero-grid-player-b">
+                            <!-- Loaded from JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-large btn-glow" style="margin-top: 30px;" id="btn-start-duel" onclick="startDuelSetup()">
+                    Comenzar Creación de Mazmorras ⚔️
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN: VILLAIN SOLO / CREACIÓN (PHASE 1) -->
+        <section id="screen-villain-solo" class="screen">
+            <div class="villain-layout">
+                <!-- Solitaire panel -->
+                <div class="card-panel glass main-solo-panel">
+                    <div class="solo-header">
+                        <div>
+                            <span class="badge" id="active-builder-badge">Jugador A está Diseñando</span>
+                            <h2 id="solo-round-title">Ronda 1 de 5</h2>
+                        </div>
+                        <div class="infamy-counter">
+                            <span class="infamy-icon">💀</span>
+                            <span class="infamy-label">Infamia:</span>
+                            <span class="infamy-val" id="infamy-points">5</span>
+                        </div>
+                    </div>
+
+                    <div class="event-card-container">
+                        <div class="event-card glass" id="event-card">
+                            <h3 id="event-title">Cargando Evento...</h3>
+                            <p id="event-desc">La oscuridad acecha en los confines...</p>
+                            <div class="event-options" id="event-options">
+                                <!-- Loaded dynamically from JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Villain Inventory side panel -->
+                <aside class="card-panel glass inventory-panel">
+                    <h3 id="inv-title">Arsenal del Jugador A</h3>
+                    <div class="inventory-section">
+                        <h4>👾 Esbirros Reclutados:</h4>
+                        <ul class="inventory-list" id="inv-monsters">
+                            <li class="empty-msg">Ninguno aún</li>
+                        </ul>
+                    </div>
+                    <div class="inventory-section">
+                        <h4>🕸️ Trampas Preparadas:</h4>
+                        <ul class="inventory-list" id="inv-traps">
+                            <li class="empty-msg">Ninguna aún</li>
+                        </ul>
+                    </div>
+                    <div class="inventory-section">
+                        <h4>📜 Plan Maestro Activo:</h4>
+                        <p class="plan-desc" id="inv-plan">Básico: Sobrevivir a la incursión</p>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- SCREEN: DUNGEON MAP BUILD & VIEW -->
+        <section id="screen-map" class="screen">
+            <div class="map-layout">
+                <div class="card-panel glass map-main">
+                    <h2 id="map-screen-title">Distribuye tu Calabozo</h2>
+                    <p id="map-screen-desc" class="subtitle">Asigna tus esbirros y trampas a las habitaciones del rival.</p>
+
+                    <div class="dungeon-rooms-grid" id="dungeon-rooms-grid">
+                        <!-- Rooms loaded dynamically -->
+                    </div>
+
+                    <div class="map-controls">
+                        <button class="btn btn-secondary" id="btn-map-back" onclick="goToMenu()">Menú Principal</button>
+                        <button class="btn btn-primary btn-glow" id="btn-map-action" onclick="handleMapActionCompetitive()">Guardar Diseño 🚪</button>
+                    </div>
+                </div>
+
+                <!-- Assignment helper sidebar -->
+                <aside class="card-panel glass assignment-sidebar hidden" id="assignment-sidebar">
+                    <h3 id="assign-title">Asignar a Sala</h3>
+                    <p class="section-desc">Selecciona un elemento para colocarlo en esta habitación:</p>
+                    <div class="assign-section">
+                        <h4>Tus Esbirros:</h4>
+                        <div class="assign-buttons-grid" id="assign-monsters-grid"></div>
+                    </div>
+                    <div class="assign-section">
+                        <h4>Tus Trampas:</h4>
+                        <div class="assign-buttons-grid" id="assign-traps-grid"></div>
+                    </div>
+                    <button class="btn btn-secondary btn-full" onclick="closeAssignmentSidebar()">Cerrar</button>
+                </aside>
+            </div>
+        </section>
+
+        <!-- SCREEN: COMBAT ARENA (Competitive Mode) -->
+        <section id="screen-combat" class="screen">
+            <!-- Progress tracks of both players -->
+            <div class="progress-track-container card-panel glass">
+                <div class="progress-bar-player" id="track-player-a">
+                    <span class="player-progress-label">🛡️ Jugador A (Mazmorra B)</span>
+                    <span class="player-progress-room" id="prog-room-a">Habitación 1 / 3</span>
+                    <span class="player-progress-turns" id="prog-turns-a">0 Rondas</span>
+                </div>
+                <div class="progress-bar-player" id="track-player-b">
+                    <span class="player-progress-label">⚡ Jugador B (Mazmorra A)</span>
+                    <span class="player-progress-room" id="prog-room-b">Habitación 1 / 3</span>
+                    <span class="player-progress-turns" id="prog-turns-b">0 Rondas</span>
+                </div>
+            </div>
+
+            <div class="combat-grid">
+                <!-- Left: Active Player's Heroes -->
+                <div class="combat-side heroes-side">
+                    <h3 id="combat-heroes-header">Héroes Invasores</h3>
+                    <div class="combat-characters-container" id="combat-heroes-container">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Center: Clash Arena -->
+                <div class="combat-center card-panel glass" id="combat-center-panel">
+                    <div class="room-indicator">
+                        <span id="active-turn-announcement">Turno de: Jugador A</span>
+                        <h4 id="combat-room-name" style="font-size:14px; color:var(--text-muted); margin-top:4px;">Habitación 1: Vestíbulo de Piedra</h4>
+                        <div class="room-modifier" id="combat-room-modifier">🔥 +1 a cartas Rojas</div>
+                    </div>
+
+                    <div class="clash-zone">
+                        <div class="clash-card-slot" id="hero-clash-slot">
+                            <div class="clash-label">Héroe Seleccionado</div>
+                            <div class="clash-card-holder" id="hero-clash-card">
+                                <div class="card-back">❓</div>
+                            </div>
+                        </div>
+                        <div class="clash-vs">VS</div>
+                        <div class="clash-card-slot" id="enemy-clash-slot">
+                            <div class="clash-label">Amenaza Encontrada</div>
+                            <div class="clash-card-holder" id="enemy-clash-card">
+                                <div class="card-back">❓</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="combat-controls">
+                        <!-- Card hand selection for active player -->
+                        <div class="combat-action-selector" id="combat-action-selector">
+                            <h4>Elige tu Acción para <span id="active-character-name">Guerrero</span>:</h4>
+                            <div class="card-hand" id="card-hand">
+                                <button class="play-card card-red" onclick="selectCardCompetitive('red')">
+                                    <span class="card-icon">⚔️</span>
+                                    <span class="card-name">Asalto</span>
+                                    <span class="card-rule">(Rojo)</span>
+                                </button>
+                                <button class="play-card card-green" onclick="selectCardCompetitive('green')">
+                                    <span class="card-icon">🛡️</span>
+                                    <span class="card-name">Táctica</span>
+                                    <span class="card-rule">(Verde)</span>
+                                </button>
+                                <button class="play-card card-blue" onclick="selectCardCompetitive('blue')">
+                                    <span class="card-icon">🔮</span>
+                                    <span class="card-name">Canalizar</span>
+                                    <span class="card-rule">(Azul)</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="combat-system-controls hidden" id="combat-system-controls">
+                            <button class="btn btn-primary btn-large btn-glow" id="btn-reveal-clash" onclick="resolveClashCompetitive()">
+                                ¡Revelar Carta! ⚡
+                            </button>
+                            <button class="btn btn-success btn-large btn-glow hidden" id="btn-next-clash" onclick="setupNextClashCompetitive()">
+                                Pasar Turno al Rival ➔
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Active Threat/Enemy in their dungeon -->
+                <div class="combat-side enemies-side">
+                    <h3>Amenazas del Calabozo</h3>
+                    <div class="combat-characters-container" id="combat-enemies-container">
+                        <!-- Loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Combat Log -->
+            <div class="card-panel glass combat-log-container">
+                <h3>Historial de Batalla Cruzada</h3>
+                <div class="combat-log" id="combat-log">
+                    <p class="system-msg">El duelo ha comenzado. ¡Los gremios asaltan las mazmorras cruzadas!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN: GAME OVER / VICTORY -->
+        <section id="screen-gameover" class="screen">
+            <div class="card-panel glass text-center gameover-content">
+                <span class="gameover-icon" id="gameover-icon">🏆</span>
+                <h2 id="gameover-title">¡Jugador A Gana el Duelo!</h2>
+                <p id="gameover-desc" class="subtitle">Ha completado el calabozo enemigo con una eficiencia superior.</p>
+                
+                <div class="game-stats" id="game-stats">
+                    <!-- Stats loaded dynamically -->
+                </div>
+
+                <button class="btn btn-primary btn-large btn-glow" onclick="resetGame()">
+                    Jugar de Nuevo 🔄
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- MODAL: MANUAL DE REGLAS -->
+    <div id="rules-modal" class="modal-overlay hidden" onclick="closeRulesModalOnOuterClick(event)">
+        <div class="modal-content glass">
+            <div class="modal-header-container">
+                <h2>📖 Manual de Reglas y Habilidades</h2>
+                <button class="close-modal-btn" onclick="toggleRulesModal()">&times;</button>
+            </div>
+            <div class="modal-body-container">
+                <h3>1. Regla Principal: Piedra, Papel o Tijera (PPT)</h3>
+                <p class="rules-p">El combate y los desafíos se resuelven de forma simultánea comparando las acciones:</p>
+                <div class="combat-loop-rules">
+                    <div class="combat-loop-item red-bg">⚔️ <strong>Rojo (Asalto)</strong> vence a 🔮 Azul</div>
+                    <div class="combat-loop-item blue-bg">🔮 <strong>Azul (Canalizar)</strong> vence a 🛡️ Verde</div>
+                    <div class="combat-loop-item green-bg">🛡️ <strong>Verde (Táctica)</strong> vence a ⚔️ Rojo</div>
+                </div>
+                <p class="rules-p"><strong>Daño Base:</strong> El que gana el choque inflige <strong>2 puntos de daño</strong>. En caso de empate, nadie recibe daño directo (a menos que una condición diga lo contrario).</p>
+
+                <h3>2. Condiciones de los Héroes (Sinergias)</h3>
+                <p class="rules-p">Cada clase de héroe tiene una habilidad pasiva que se activa bajo ciertas condiciones:</p>
+                <ul class="rules-ul">
+                    <li>🪓 <strong>Bárbaro (Guerrero):</strong> Si juega <strong>Rojo</strong> y gana el choque, inflige <strong>+2 de daño</strong> (total 4 de daño).</li>
+                    <li>🔮 <strong>Mago Rúnico (Mago):</strong> Si juega <strong>Azul</strong> y empata, inflige <strong>1 de daño</strong> al enemigo y carga su runa para el siguiente turno (el siguiente choque exitoso hará <strong>+1 de daño</strong>).</li>
+                    <li>🗡️ <strong>Sombra Silenciosa (Pícaro):</strong> Si juega <strong>Verde</strong> y pierde contra un ataque de tipo <strong>Azul</strong>, reduce el daño recibido a solo <strong>1 punto</strong>.</li>
+                    <li>☀️ <strong>Clérigo del Alba (Clérigo):</strong> Si gana jugando <strong>Rojo o Azul</strong>, cura automáticamente <strong>2 HP</strong> al héroe de tu equipo que esté más herido.</li>
+                    <li>🧪 <strong>Alquimista Errante (Alquimista):</strong> Si pierde cualquier choque, arroja ácido que causa <strong>2 de daño</strong> automático al enemigo.</li>
+                </ul>
+
+                <h3>3. Flujo del Duelo de Mazmorras</h3>
+                <p class="rules-p">El duelo competitivo consta de las siguientes fases:</p>
+                <ul class="rules-ul">
+                    <li><strong>Fase 1 (Diseño de Calabozo):</strong> El Jugador A y el Jugador B, de forma secuencial, juegan su solitario de 5 eventos con Infamia para reclutar esbirros y trampas, y las distribuyen en secreto en sus salas.</li>
+                    <li><strong>Fase 2 (Incursión Cruzada):</strong> ¡Se intercambian las mazmorras! El Jugador A entra en la mazmorra de B y el Jugador B entra en la de A.</li>
+                    <li><strong>Métrica de Victoria (Eficiencia):</strong> Se alternan turnos de combate. Los monstruos son jugados por la IA. El ganador absoluto se decide por:
+                        <br>1. <strong>Supervivencia:</strong> Quién completa más habitaciones (llegar más lejos).
+                        <br>2. <strong>Rondas Totales:</strong> Si ambos completan la mazmorra, gana el que usó **menos rondas de combate** en total.
+                        <br>3. <strong>Salud Restante:</strong> El mayor HP en caso de empate de rondas.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
